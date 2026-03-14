@@ -1,64 +1,237 @@
-# Prime Trade: Trader Behavior & Sentiment Analysis
+Prime Trade: Trader Behavior & Market Sentiment Analysis
 
-This repository contains an end-to-end data pipeline, predictive model, and interactive dashboard that analyzes trader profitability and groups traders into behavioral archetypes using historical trading data and the Fear & Greed Index.
+This project implements an end-to-end data analysis pipeline to study the relationship between market sentiment and trader behavior on the Hyperliquid exchange.
 
-## Project Structure
-- `historical_data.csv` - The raw trading history data (uploaded).
-- `fear_greed_index.csv` - The sentiment data (uploaded).
-- `pipeline.py` - Core data cleaning, feature engineering, clustering, and predictive modeling pipeline.
-- `app.py` - Streamlit application dashboard.
-- `generate_outputs.py` - Script to generate static charts and summary tables.
-- `models/` - Directory where the trained predictive models are saved.
-- `data/` - Directory where the processed data for the dashboard is saved.
-- `outputs/` - Directory containing the generated static charts (.png) and summary tables (.csv).
+The system integrates historical trading data with the Bitcoin Fear & Greed Index to analyze profitability patterns, segment traders into behavioral archetypes, and build a predictive model for trader profitability.
 
-## Setup & How to Run
+The project also includes an interactive dashboard for exploring insights and results.
 
-### Installation
-Ensure you have the required Python packages installed:
-```bash
+Repository Structure
+PrimeTrade-Sentiment-Analysis/
+
+historical_data.csv        # Raw trader execution data
+fear_greed_index.csv       # Bitcoin Fear & Greed sentiment dataset
+
+pipeline.py                # Data cleaning, feature engineering, clustering, ML model
+generate_outputs.py        # Generates charts and summary tables
+app.py                     # Streamlit interactive dashboard
+
+models/                    # Saved machine learning models
+data/                      # Processed datasets used by dashboard
+outputs/                   # Generated charts and summary tables
+Setup and Installation
+Required Libraries
+
+Install the required dependencies:
+
 pip install pandas numpy scikit-learn matplotlib seaborn plotly streamlit joblib
-```
+Running the Data Pipeline
 
-### Running the Pipeline
-First, execute the primary data pipeline. This will clean the data, generate features, train the Random Forest predictive model, perform KMeans clustering, and save the artifacts needed for the dashboard.
-```bash
+Execute the main pipeline script to perform the following:
+
+Data cleaning
+
+Feature engineering
+
+Trader clustering
+
+Predictive model training
+
 python pipeline.py
-```
 
-### Generating Static Output Charts/Tables
-To generate the static charts and summary CSV tables, run the outputs generator script:
-```bash
+The script will generate:
+
+processed datasets
+
+trained models
+
+artifacts needed for visualization
+
+Generating Static Outputs
+
+To generate charts and summary tables for reporting:
+
 python generate_outputs.py
-```
-This will populate the `outputs/` folder with resources like:
-- `pnl_by_sentiment.png` and `volatility_by_sentiment.png`
-- `trader_clusters.png` and `archetype_summary.csv`
-- `feature_importances.png` and `sentiment_pnl_summary.csv`
 
-### Running the Dashboard
-To explore the data interactively, start the Streamlit application:
-```bash
+This will populate the outputs/ directory with files such as:
+
+outputs/
+
+pnl_by_sentiment.png
+volatility_by_sentiment.png
+trader_clusters.png
+feature_importances.png
+
+archetype_summary.csv
+sentiment_pnl_summary.csv
+Running the Interactive Dashboard
+
+Launch the Streamlit application:
+
 streamlit run app.py
-```
-The application will launch and be accessible in your web browser, typically at `http://localhost:8501`.
 
----
+The dashboard will open in your browser:
 
-## Analysis Write-up
+http://localhost:8501
 
-### Methodology
-1. **Data Integration**: The execution history of traders (`historical_data.csv`) is merged at a daily frequency with the cryptocurrency Fear & Greed Index (`fear_greed_index.csv`), serving as a proxy for broad market sentiment.
-2. **Feature Engineering**: Daily aggregated metrics are computed per trader, including *Total Trades*, *Average Trade Size*, and *Win Rate*. Market classification strings (e.g., "Extreme Fear") are encoded numerically.
-3. **Behavioral Clustering**: Traders with 5 or more total trades are grouped into 4 distinct Archetypes using the *K-Means clustering algorithm*, segmenting accounts automatically based differences in frequency, win rates, and capital sizing.
-4. **Predictive Modeling**: A *Random Forest Classifier* is trained to predict a binary outcome: *Will the trader be profitable on the subsequent day?* The model uses the engineered behavior lag-features and current-day sentiment to make out-of-sample predictions.
+The dashboard enables interactive exploration of:
 
-### Key Insights
-- **Greed Drives Profitability but Increases Risk**: The exploratory data analysis confirms that average PnL tends to be significantly higher during "Greed" and "Extreme Greed" market conditions. However, the exact same market periods exhibit the highest variance (volatility) in PnL, highlighting that traders make bigger bets resulting in heavy tails—both massive wins and massive losses.
-- **Volume Doesn't Always Mean Edge**: Clustering analysis shows distinct segments. There is a cluster of high-frequency traders that underperforms compared to a lower-frequency sniper-like cluster, showing that overtrading degrades edge unless coupled with an extraordinarily high win rate.
-- **Sentiment Value Predicts Outcomes**: The predictive model ranks `sentiment_value` and a trader's `win_rate` as highly influential feature importances. Historical consistency paired with raw market momentum gives a reliable signal on short-term profitability.
+trader archetypes
 
-### Strategy Recommendations
-1. **Dynamic Risk-Sizing Based on Sentiment Regimes**: Firms or individual traders should systematically tighten their risk limits (e.g., maximum daily loss thresholds) during "Extreme Fear" periods, where model variance dictates high risk of severe tail-events without the commensurate return expected during "Extreme Greed."
-2. **Archetype-based Capital Allocation**: For prop-firm models or copy-trading strategies, capital allocation should be prioritized toward the "Sniper" archetype (lower frequency, very high win rate, consistent size) rather than high-frequency "Whales," who absorb too much PnL volatility.
-3. **Automated Trading Brakes**: Using the Random Forest model's probability outputs, a system could algorithmically pause an account's trading sub-module if the probability of Next-Day Profitability drops below 40%, effectively preserving capital during disadvantageous market regimes.
+sentiment effects
+
+profitability trends
+
+model predictions
+
+Analysis Write-up
+Methodology
+1. Data Integration
+
+The trading execution dataset (historical_data.csv) was merged with the Bitcoin Fear & Greed Index (fear_greed_index.csv) at a daily resolution.
+
+The sentiment index serves as a proxy for market psychology and risk appetite.
+
+2. Feature Engineering
+
+Several behavioral metrics were constructed for each trader:
+
+Total Trades – trading activity level
+
+Average Trade Size – capital exposure
+
+Win Rate – historical trade success rate
+
+Daily PnL – realized profitability
+
+Market sentiment categories were also encoded numerically:
+
+Sentiment	Value
+Extreme Fear	0
+Fear	1
+Neutral	2
+Greed	3
+Extreme Greed	4
+
+This allows the sentiment signal to be used as a feature in predictive models.
+
+3. Behavioral Clustering
+
+Traders with at least five trades were segmented using the K-Means clustering algorithm.
+
+The clustering model grouped traders based on behavioral characteristics such as:
+
+trade frequency
+
+average trade size
+
+win rate
+
+This resulted in four distinct trader archetypes, representing different trading strategies and risk profiles.
+
+4. Predictive Modeling
+
+A Random Forest Classifier was trained to predict the following outcome:
+
+Will the trader be profitable on the next trading day?
+
+The model uses features including:
+
+trader win rate
+
+trade size
+
+trading frequency
+
+sentiment value
+
+The model produces probability scores for next-day profitability.
+
+Key Insights
+1. Greed Markets Increase Profitability but Also Risk
+
+Exploratory analysis shows that average PnL is highest during Greed and Extreme Greed periods.
+
+However, these same periods also exhibit higher volatility in returns, indicating that traders take larger risks during bullish sentiment.
+
+This results in heavy-tailed outcomes where both large gains and large losses become more frequent.
+
+2. High Trading Volume Does Not Guarantee Profitability
+
+Clustering analysis reveals distinct behavioral patterns among traders.
+
+One cluster of high-frequency traders underperforms compared to lower-frequency traders.
+
+This suggests that excessive trading can reduce profitability through:
+
+increased transaction costs
+
+overexposure to market noise
+
+Traders with lower frequency but higher precision ("sniper" traders) demonstrate better consistency.
+
+3. Market Sentiment is a Strong Predictor of Trading Outcomes
+
+Feature importance analysis from the Random Forest model indicates that:
+
+Sentiment value
+
+Trader win rate
+
+are among the most influential predictors of next-day profitability.
+
+This suggests that market psychology and trader discipline together shape performance outcomes.
+
+Strategy Recommendations
+1. Sentiment-Based Risk Management
+
+Trading systems should dynamically adjust risk exposure based on sentiment regimes.
+
+During Extreme Fear periods:
+
+reduce leverage
+
+tighten stop losses
+
+lower position sizes
+
+This helps mitigate downside risk during highly volatile conditions.
+
+2. Archetype-Based Capital Allocation
+
+For prop trading firms or copy-trading platforms, capital allocation should prioritize traders belonging to the "Sniper" archetype.
+
+These traders exhibit:
+
+lower trade frequency
+
+higher win rates
+
+more consistent trade sizes
+
+In contrast, high-frequency "Whale" traders often generate excessive volatility in returns.
+
+3. Automated Trading Risk Controls
+
+The predictive model's probability output can be used to implement automated trading brakes.
+
+Example rule:
+
+If predicted probability of next-day profitability < 40%
+Pause trading for that account.
+
+This approach prevents trading during unfavorable market regimes and protects capital.
+
+Conclusion
+
+This project demonstrates that market sentiment plays a significant role in shaping trader behavior and profitability.
+
+Key findings include:
+
+Greed markets increase both profits and risk
+
+High trading frequency does not guarantee performance
+
+Sentiment signals improve predictive modeling of trader outcomes
+
+By combining behavioral analysis, clustering techniques, and machine learning models, this framework provides actionable insights for improving trading strategies and risk management.
